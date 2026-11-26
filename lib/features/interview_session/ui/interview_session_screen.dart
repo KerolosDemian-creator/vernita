@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vernita/features/cv/logic/cv_session_cubit.dart';
 import 'dart:async';
 
 import 'package:camera/camera.dart';
@@ -65,9 +67,20 @@ class _InterviewSessionScreenState extends State<InterviewSessionScreen>
     final camera = _camera;
     _camera = null;
     if (camera != null) {
-      unawaited(_disposeQuietly(camera));
+      unawaited(_stopStreamAndDispose(camera));
     }
     super.dispose();
+  }
+
+  Future<void> _stopStreamAndDispose(CameraController camera) async {
+    try {
+      if (camera.value.isInitialized && camera.value.isStreamingImages) {
+        await camera.stopImageStream();
+      }
+    } catch (_) {
+      // Ignore if already stopped.
+    }
+    await _disposeQuietly(camera);
   }
 
   @override
@@ -79,13 +92,14 @@ class _InterviewSessionScreenState extends State<InterviewSessionScreen>
     }
   }
 
-  Future<void> _releaseCamera() {
+  Future<void> _releaseCamera() async {
+    await context.read<CvSessionCubit>().pause();
     final camera = _camera;
     _camera = null;
-    if (camera == null) return Future<void>.value();
+    if (camera == null) return;
     final release = _disposeQuietly(camera);
     _cameraRelease = release;
-    return release;
+    await release;
   }
 
   Future<void> _restoreCamera() async {
@@ -109,6 +123,10 @@ class _InterviewSessionScreenState extends State<InterviewSessionScreen>
         return;
       }
       _camera = camera;
+      await context.read<CvSessionCubit>().resume(
+        camera,
+        question: widget.config?.topics.firstOrNull?.title,
+      );
     } catch (_) {
       await _disposeQuietly(camera);
     }

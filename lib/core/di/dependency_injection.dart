@@ -1,3 +1,5 @@
+import 'package:vernita/features/cv/data/services/cv_socket_service.dart';
+import 'package:vernita/features/cv/logic/cv_session_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:vernita/core/helper/shared_pref_helper.dart';
 import 'package:vernita/core/network/api_service.dart';
@@ -54,8 +56,8 @@ Future<void> getItSetup() async {
 
   getIt.registerLazySingleton<SignUpRepo>(() => SignUpRepoImp(getIt()));
   getIt.registerFactory<SignUpCubit>(
-  () => SignUpCubit(getIt(), getIt<LogInRepo>(), getIt<AuthSessionCubit>()),
-);
+    () => SignUpCubit(getIt(), getIt<LogInRepo>(), getIt<AuthSessionCubit>()),
+  );
 
   getIt.registerLazySingleton<LogInRepo>(() => LogInRepoImp(getIt()));
   getIt.registerFactory<LogInCubit>(
@@ -70,6 +72,10 @@ Future<void> getItSetup() async {
 
   getIt.registerLazySingleton<ProfileRepo>(() => ProfileRepoImp(getIt()));
   getIt.registerLazySingleton<ProfileCubit>(() => ProfileCubit(getIt()));
+  getIt.registerFactory<CvSocketService>(() => CvSocketService());
+  getIt.registerFactory<CvSessionCubit>(
+    () => CvSessionCubit(() => getIt<CvSocketService>()),
+  );
 }
 
 /// Drops the per-user cubits so the next user never sees the previous

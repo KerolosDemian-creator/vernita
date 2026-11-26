@@ -1,3 +1,4 @@
+import 'package:vernita/features/cv/logic/cv_session_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vernita/core/di/dependency_injection.dart';
@@ -101,20 +102,29 @@ class AppRouter {
         );
       case Routes.interviewSession:
         final arguments = settings.arguments;
-        if (arguments is InterviewSessionArgs) {
-          return MaterialPageRoute(
-            builder: (_) => InterviewSessionScreen(
-              config: arguments.config,
-              cameraController: arguments.cameraController,
-            ),
-          );
-        }
-        final interviewConfig = arguments is InterviewSessionConfig
-         ? arguments
-         : null;
+        final config = arguments is InterviewSessionArgs
+            ? arguments.config
+            : arguments is InterviewSessionConfig
+            ? arguments
+            : null;
+        final cameraController = arguments is InterviewSessionArgs
+            ? arguments.cameraController
+            : null;
         return MaterialPageRoute(
-          builder: (_) => InterviewSessionScreen(config: interviewConfig),
+          builder: (_) => BlocProvider(
+            lazy: false,
+            create: (_) => getIt<CvSessionCubit>()
+              ..start(
+                cameraController,
+                question: config?.topics.firstOrNull?.title,
+              ),
+            child: InterviewSessionScreen(
+              config: config,
+              cameraController: cameraController,
+            ),
+          ),
         );
+        
       case Routes.sessionAnalysis:
         return MaterialPageRoute(builder: (_) => const SessionAnalysisScreen());
       case Routes.detailedSkillBreakdown:
