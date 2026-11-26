@@ -19,6 +19,7 @@ import 'package:vernita/features/calendar/ui/add_event_screen.dart';
 import 'package:vernita/features/calendar/ui/add_task_screen.dart';
 import 'package:vernita/features/home/ui/home_screen.dart';
 import 'package:vernita/features/home/logic/cv_upload_cubit.dart';
+import 'package:vernita/features/interview/data/models/interview_session_args.dart';
 import 'package:vernita/features/interview/data/models/interview_session_config.dart';
 import 'package:vernita/features/interview/logic/interview_setup_cubit.dart';
 import 'package:vernita/features/interview/ui/interview_setup_screen.dart';
@@ -99,9 +100,18 @@ class AppRouter {
           ),
         );
       case Routes.interviewSession:
-        final interviewConfig = settings.arguments is InterviewSessionConfig
-            ? settings.arguments as InterviewSessionConfig
-            : null;
+        final arguments = settings.arguments;
+        if (arguments is InterviewSessionArgs) {
+          return MaterialPageRoute(
+            builder: (_) => InterviewSessionScreen(
+              config: arguments.config,
+              cameraController: arguments.cameraController,
+            ),
+          );
+        }
+        final interviewConfig = arguments is InterviewSessionConfig
+         ? arguments
+         : null;
         return MaterialPageRoute(
           builder: (_) => InterviewSessionScreen(config: interviewConfig),
         );
@@ -122,7 +132,7 @@ class AppRouter {
       case Routes.notificationSettings:
         return MaterialPageRoute(
           builder: (_) => const NotificationsSettingScreen(),
-      );
+        );
 
       case Routes.personalInfo:
         return MaterialPageRoute(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:vernita/core/theme/app_colors.dart';
@@ -15,15 +16,17 @@ import 'package:vernita/features/interview_session/ui/widgets/status_pill.dart';
 /// Until then an anonymous placeholder is shown in its place.
 /// TODO(backend): [config] holds the session settings chosen in the setup flow.
 class InterviewSessionScreen extends StatefulWidget {
-  const InterviewSessionScreen({super.key, this.config});
+  const InterviewSessionScreen({super.key, this.config, this.cameraController});
 
   final InterviewSessionConfig? config;
+  final CameraController? cameraController;
 
   @override
   State<InterviewSessionScreen> createState() => _InterviewSessionScreenState();
 }
 
-class _InterviewSessionScreenState extends State<InterviewSessionScreen> {
+class _InterviewSessionScreenState extends State<InterviewSessionScreen>
+    with WidgetsBindingObserver {
   // TODO(ai): these two come from the interviewer the AI picks.
   static const String _interviewerName = 'Sarah (HR)';
   static const String _interviewerRole = 'AI Interviewer';
@@ -32,6 +35,9 @@ class _InterviewSessionScreenState extends State<InterviewSessionScreen> {
 
   final ValueNotifier<Duration> _elapsed = ValueNotifier(Duration.zero);
   Timer? _timer;
+  CameraController? _camera;
+  CameraDescription? _cameraDescription;
+  Future<void>? _cameraRelease;
 
   bool _speakerOn = true;
   bool _captionsOn = false;
@@ -43,6 +49,9 @@ class _InterviewSessionScreenState extends State<InterviewSessionScreen> {
   @override
   void initState() {
     super.initState();
+    _camera = widget.cameraController;
+    _cameraDescription = _camera?.description;
+    WidgetsBinding.instance.addObserver(this);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       _elapsed.value += const Duration(seconds: 1);
     });
@@ -50,9 +59,67 @@ class _InterviewSessionScreenState extends State<InterviewSessionScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _elapsed.dispose();
+    final camera = _camera;
+    _camera = null;
+    if (camera != null) {
+      unawaited(_disposeQuietly(camera));
+    }
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      unawaited(_releaseCamera());
+    } else if (state == AppLifecycleState.resumed) {
+      unawaited(_restoreCamera());
+    }
+  }
+
+  Future<void> _releaseCamera() {
+    final camera = _camera;
+    _camera = null;
+    if (camera == null) return Future<void>.value();
+    final release = _disposeQuietly(camera);
+    _cameraRelease = release;
+    return release;
+  }
+
+  Future<void> _restoreCamera() async {
+    final release = _cameraRelease;
+    if (release != null) await release;
+    if (!mounted || _camera != null) return;
+
+    final description = _cameraDescription;
+    if (description == null) return;
+
+    final camera = CameraController(
+      description,
+      ResolutionPreset.medium,
+      enableAudio: false,
+      imageFormatGroup: ImageFormatGroup.yuv420,
+    );
+    try {
+      await camera.initialize();
+      if (!mounted) {
+        await _disposeQuietly(camera);
+        return;
+      }
+      _camera = camera;
+    } catch (_) {
+      await _disposeQuietly(camera);
+    }
+  }
+
+  Future<void> _disposeQuietly(CameraController camera) async {
+    try {
+      await camera.dispose();
+    } catch (_) {
+      return;
+    }
   }
 
   Future<void> _confirmEnd() async {
@@ -60,7 +127,9 @@ class _InterviewSessionScreenState extends State<InterviewSessionScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24.r),
+        ),
         title: Text(
           'End interview?',
           style: TextStyle(
