@@ -7,11 +7,11 @@ class CalendarCubit extends Cubit<CalendarState> {
 
   /// Also jumps to that month when a faded day (other month) is tapped.
   void selectDate(DateTime date) => emit(
-        state.copyWith(
-          selectedDate: date,
-          focusedMonth: DateTime(date.year, date.month),
-        ),
-      );
+    state.copyWith(
+      selectedDate: date,
+      focusedMonth: DateTime(date.year, date.month),
+    ),
+  );
 
   void changeMonth(int delta) {
     final m = state.focusedMonth;
