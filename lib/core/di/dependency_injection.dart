@@ -53,9 +53,7 @@ Future<void> getItSetup() async {
   getIt.registerFactory<CvUploadCubit>(() => CvUploadCubit(getIt()));
 
   getIt.registerLazySingleton<SignUpRepo>(() => SignUpRepoImp(getIt()));
-  getIt.registerFactory<SignUpCubit>(
-  () => SignUpCubit(getIt(), getIt<LogInRepo>(), getIt<AuthSessionCubit>()),
-);
+  getIt.registerFactory<SignUpCubit>(() => SignUpCubit(getIt()));
 
   getIt.registerLazySingleton<LogInRepo>(() => LogInRepoImp(getIt()));
   getIt.registerFactory<LogInCubit>(
