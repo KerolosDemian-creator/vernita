@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vernita/core/helper/extensions.dart';
 import 'package:vernita/core/helper/spacing.dart';
 import 'package:vernita/core/routing/routes.dart';
+import 'package:vernita/features/interview/data/models/interview_session_args.dart';
 import 'package:vernita/features/interview/logic/device_check_cubit.dart';
 import 'package:vernita/features/interview/logic/device_check_state.dart';
 import 'package:vernita/features/interview/logic/interview_setup_cubit.dart';
@@ -57,9 +58,14 @@ class _SystemReadinessScreenState extends State<SystemReadinessScreen>
         if (state.submitStatus == SetupSubmitStatus.ready) {
           // Leave the setup flow: going back from the interview must land on
           // the main screen, not on the setup again.
+          final camera = context.read<DeviceCheckCubit>().detachCamera();
+          if (camera == null) return;
           context.pushNamedAndRemoveUntil(
             Routes.interviewSession,
-            arguments: state.toSessionConfig(),
+            arguments: InterviewSessionArgs(
+              config: state.toSessionConfig(),
+              cameraController: camera,
+            ),
             predicate: (route) => route.isFirst,
           );
         } else if (state.submitStatus == SetupSubmitStatus.failure) {

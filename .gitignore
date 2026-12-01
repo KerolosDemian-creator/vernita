@@ -107,6 +107,14 @@ unlinked_spec.ds
 # Coverage
 coverage/
 
+# CV server
+cv_server/.venv/
+cv_server/.venv312/
+cv_server/__pycache__/
+cv_server/reports/
+cv_server/face_landmarker.task
+cv_server/*.part
+
 # Symbols
 app.*.symbols
 
