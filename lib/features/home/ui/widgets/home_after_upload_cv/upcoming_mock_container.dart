@@ -12,7 +12,7 @@ class UpcomingMockContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 24.h),
+      padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 20.h),
       height: 235.h,
       decoration: BoxDecoration(
         gradient: AppColors.upcomingMockContainerGradient,

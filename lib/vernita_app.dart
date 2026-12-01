@@ -10,7 +10,7 @@ import 'package:vernita/features/authentication/logic/auth_session_state.dart';
 
 class VernitaApp extends StatelessWidget {
   const VernitaApp({super.key, required this.appRouter});
-
+  
   final AppRouter appRouter;
 
   @override

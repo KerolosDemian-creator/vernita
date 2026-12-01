@@ -6,6 +6,7 @@ import 'package:vernita/features/authentication/sign_up/logic/sign_up_state.dart
 
 class SignUpCubit extends Cubit<SignUpState> {
   final SignUpRepo signUpRepo;
+
   TextEditingController fullNamecontroller = TextEditingController();
   TextEditingController emailcontroller = TextEditingController();
   TextEditingController passwordcontroller = TextEditingController();
@@ -19,6 +20,7 @@ class SignUpCubit extends Cubit<SignUpState> {
   Future<void> emitSignUpState(SignUpRequestModel signUpBodyRequest) async {
     emit(const SignUpState.loading());
     final result = await signUpRepo.signUp(signUpBodyRequest);
+
     result.fold(
       (failure) => emit(
         SignUpState.failure(errMessage: failure.apiErrorModel.displayMessage),
