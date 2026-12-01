@@ -10,7 +10,7 @@ import 'package:vernita/features/authentication/logic/auth_session_state.dart';
 
 class VernitaApp extends StatelessWidget {
   const VernitaApp({super.key, required this.appRouter});
-
+  
   final AppRouter appRouter;
 
   @override
@@ -31,7 +31,7 @@ class VernitaApp extends StatelessWidget {
             theme: ThemeData(scaffoldBackgroundColor: Colors.transparent),
             initialRoute: authSessionCubit.state.isLoggedInUser
                 ? Routes.main
-                : Routes.main,
+                : Routes.logIn,
             onGenerateRoute: appRouter.generateRoute,
             builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
               value: SystemUiOverlayStyle.dark.copyWith(

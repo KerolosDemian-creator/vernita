@@ -32,10 +32,9 @@ class SignUpListener extends StatelessWidget {
           },
           success: (user) {
             context.pop();
-            // SignUpCubit already signed the user in (token + session), so
-            // we go straight to the app.
+            // Registration does not create a session; the user must log in.
             context.pushNamedAndRemoveUntil(
-              Routes.main,
+              Routes.logIn,
               predicate: (_) => false,
             );
           },
