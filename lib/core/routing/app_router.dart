@@ -19,7 +19,8 @@ import 'package:vernita/features/calendar/ui/add_event_screen.dart';
 import 'package:vernita/features/calendar/ui/add_task_screen.dart';
 import 'package:vernita/features/home/ui/home_screen.dart';
 import 'package:vernita/features/home/logic/cv_upload_cubit.dart';
-import 'package:vernita/features/interview/ui/interview_screen.dart';
+import 'package:vernita/features/interview/logic/interview_setup_cubit.dart';
+import 'package:vernita/features/interview/ui/interview_setup_screen.dart';
 import 'package:vernita/features/main/logic/bottom_nav_cubit.dart';
 import 'package:vernita/features/main/ui/main_layout.dart';
 import 'package:vernita/features/profile/settings/notificationsSettings/ui/notifications_setting_screen.dart';
@@ -87,9 +88,19 @@ class AppRouter {
         );
 
       case Routes.homeScreen:
-        return MaterialPageRoute(builder: (_) => const HomeScreen());
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: getIt<ProfileCubit>()..ensureLoaded(),
+            child: const HomeScreen(),
+          ),
+        );
       case Routes.interviewSession:
-        return MaterialPageRoute(builder: (_) => const InterviewScreen());
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (context) => InterviewSetupCubit(),
+            child: const InterviewSetupScreen(),
+          ),
+        );
       case Routes.sessionAnalysis:
         return MaterialPageRoute(builder: (_) => const SessionAnalysisScreen());
       case Routes.detailedSkillBreakdown:
@@ -107,7 +118,7 @@ class AppRouter {
       case Routes.notificationSettings:
         return MaterialPageRoute(
           builder: (_) => const NotificationsSettingScreen(),
-      );
+        );
 
       case Routes.personalInfo:
         return MaterialPageRoute(
@@ -144,6 +155,7 @@ class AppRouter {
           builder: (_) => MultiBlocProvider(
             providers: [
               BlocProvider(create: (_) => BottomNavCubit()),
+              BlocProvider(create: (_) => InterviewSetupCubit()),
               BlocProvider.value(value: getIt<ProfileCubit>()),
               BlocProvider.value(value: getIt<CalendarCubit>()),
               BlocProvider(create: (_) => getIt<CvUploadCubit>()..fetchCvs()),

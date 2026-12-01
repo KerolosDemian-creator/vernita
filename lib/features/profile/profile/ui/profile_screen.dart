@@ -11,8 +11,8 @@ import 'widgets/profile_avatar_header.dart';
 import 'widgets/profile_user_builder.dart';
 
 /// Screen 1: main Profile tab.
-/// The ProfileCubit is provided app-wide (VernitaApp); this screen only asks
-/// it to load the user from the backend once the tab is created.
+/// The ProfileCubit is provided for the main tabs; this screen only asks it
+/// to load the user without repeating a request Home already started.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -24,7 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<ProfileCubit>().load();
+    context.read<ProfileCubit>().ensureLoaded();
   }
 
   @override

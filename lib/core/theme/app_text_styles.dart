@@ -126,7 +126,7 @@ class AppTextStyles {
 
   static TextStyle font18BrownPoppins700W = TextStyle(
     fontFamily: AppFonts.poppins,
-    fontSize: 15.sp,
+    fontSize: 18.sp,
     fontWeight: FontWeight.w700,
     color: AppColors.brownText,
   );
@@ -146,6 +146,12 @@ class AppTextStyles {
     fontFamily: AppFonts.poppins,
     fontSize: 22.sp,
     fontWeight: FontWeight.w700,
+    color: AppColors.brownText,
+  );
+  static TextStyle font24BrownPoppins800W = TextStyle(
+    fontFamily: AppFonts.poppins,
+    fontSize: 24.sp,
+    fontWeight: FontWeight.w800,
     color: AppColors.brownText,
   );
   static TextStyle font26BrownPoppins700W = TextStyle(
@@ -221,8 +227,7 @@ class AppTextStyles {
     color: AppColors.brownText,
   );
 
-
-    // ================= Profile / Settings / Notifications / Security =================
+  // ================= Profile / Settings / Notifications / Security =================
 
   static TextStyle font13BrownPoppins600W = TextStyle(
     fontFamily: AppFonts.poppins,

@@ -6,21 +6,22 @@ part 'user_model.g.dart';
 Object? _readUserId(Map<dynamic, dynamic> json, String key) =>
     json['userId'] ?? json['id'];
 
-/// Response of GET / PUT  /api/v1/users/me
+/// Response of GET / PUT /api/v1/users/me
 @JsonSerializable(createToJson: false)
 class UserModel {
-  const UserModel({
-    required this.userId,
-    required this.fullName,
-    required this.email,
-    this.phone = '',
-    this.avatarUrl,
-    this.specialization = '',
-    this.careerTarget = '',
-  });
-
-  @JsonKey(readValue: _readUserId)
+UserModel({
+  required this.userId,
+  required String fullName,
+  required this.email,
+  this.phone = '',
+  this.avatarUrl,
+  this.specialization = '',
+  this.careerTarget = '',
+}) : fullName = fullName.isEmpty
+          ? fullName
+          : '${fullName[0].toUpperCase()}${fullName.substring(1)}';  @JsonKey(readValue: _readUserId)
   final int userId;
+
   final String fullName;
   final String email;
 
@@ -47,13 +48,14 @@ class UserModel {
     String? phone,
     String? specialization,
     String? careerTarget,
-  }) => UserModel(
-    userId: userId,
-    fullName: fullName ?? this.fullName,
-    email: email, // email can't be changed from the app
-    phone: phone ?? this.phone,
-    avatarUrl: avatarUrl,
-    specialization: specialization ?? this.specialization,
-    careerTarget: careerTarget ?? this.careerTarget,
-  );
+  }) =>
+      UserModel(
+        userId: userId,
+        fullName: fullName ?? this.fullName,
+        email: email,
+        phone: phone ?? this.phone,
+        avatarUrl: avatarUrl,
+        specialization: specialization ?? this.specialization,
+        careerTarget: careerTarget ?? this.careerTarget,
+      );
 }

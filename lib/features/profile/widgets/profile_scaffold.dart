@@ -57,7 +57,7 @@ class ProfileScaffold extends StatelessWidget {
                               onTap: () => Navigator.maybePop(context),
                             ),
                           ),
-                        Text(title, style: AppTextStyles.font18BrownPoppins700W),
+                        Text(title, style: AppTextStyles.font15BrownPoppins700W),
                         if (trailing != null)
                           Align(
                             alignment: Alignment.centerRight,
