@@ -9,7 +9,7 @@ class SeeDetailsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text('Your Progress', style: AppTextStyles.font18BrownPoppins700W),
+        Text('Your Progress', style: AppTextStyles.font15BrownPoppins700W),
         Spacer(),
         Row(
           children: [
