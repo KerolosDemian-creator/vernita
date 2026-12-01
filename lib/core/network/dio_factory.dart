@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:vernita/core/helper/shared_pref_helper.dart';
+import 'package:vernita/core/network/api_constants.dart';
 import 'package:vernita/core/network/interceptors/auth_interceptor.dart';
 
 class DioFactory {
@@ -25,6 +26,7 @@ class DioFactory {
 
     final dio = Dio(
       BaseOptions(
+        baseUrl: ApiEndPoints.apiBaseUrl,
         connectTimeout: _requestTimeout,
         receiveTimeout: _requestTimeout,
         sendTimeout: _requestTimeout,
