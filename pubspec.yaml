@@ -1,4 +1,4 @@
-name: vernita
+﻿name: vernita
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -53,6 +53,8 @@ dependencies:
   camera: 0.12.0+2
   noise_meter: ^5.1.0
   permission_handler: ^12.0.3
+  web_socket_channel: 3.0.3
+  path_provider: 2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -113,3 +115,4 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+

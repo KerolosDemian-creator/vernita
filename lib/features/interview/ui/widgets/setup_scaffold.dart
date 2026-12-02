@@ -51,13 +51,14 @@ class SetupScaffold extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: RoundIconButton(
-                            icon: Icons.arrow_back_rounded,
-                            onTap: () => Navigator.maybePop(context),
+                        if (step == 2)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: RoundIconButton(
+                              icon: Icons.arrow_back_rounded,
+                              onTap: () => Navigator.maybePop(context),
+                            ),
                           ),
-                        ),
                         Text(
                           'Step $step of 2',
                           style: AppTextStyles.font13BrownPoppins500W,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vernita/core/di/dependency_injection.dart';
 import 'package:vernita/core/routing/routes.dart';
@@ -19,8 +19,12 @@ import 'package:vernita/features/calendar/ui/add_event_screen.dart';
 import 'package:vernita/features/calendar/ui/add_task_screen.dart';
 import 'package:vernita/features/home/ui/home_screen.dart';
 import 'package:vernita/features/home/logic/cv_upload_cubit.dart';
+import 'package:vernita/features/cv/logic/cv_session_cubit.dart';
 import 'package:vernita/features/interview/logic/interview_setup_cubit.dart';
 import 'package:vernita/features/interview/ui/interview_setup_screen.dart';
+import 'package:vernita/features/interview_session/ui/interview_session_screen.dart';
+import 'package:vernita/features/interview/data/models/interview_session_config.dart';
+import 'package:vernita/features/interview/data/models/interview_session_args.dart';
 import 'package:vernita/features/main/logic/bottom_nav_cubit.dart';
 import 'package:vernita/features/main/ui/main_layout.dart';
 import 'package:vernita/features/profile/settings/notificationsSettings/ui/notifications_setting_screen.dart';
@@ -94,11 +98,37 @@ class AppRouter {
             child: const HomeScreen(),
           ),
         );
-      case Routes.interviewSession:
+      case Routes.interviewSetup:
         return MaterialPageRoute(
           builder: (_) => BlocProvider(
-            create: (context) => InterviewSetupCubit(),
+            create: (_) => InterviewSetupCubit(),
             child: const InterviewSetupScreen(),
+          ),
+        );
+
+      case Routes.interviewSession:
+        final arguments = settings.arguments;
+        final config = arguments is InterviewSessionArgs
+            ? arguments.config
+            : arguments is InterviewSessionConfig
+                ? arguments
+                : null;
+        final cameraController = arguments is InterviewSessionArgs
+            ? arguments.cameraController
+            : null;
+
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            lazy: false,
+            create: (_) => getIt<CvSessionCubit>()
+              ..start(
+                cameraController,
+                question: config?.topics.firstOrNull?.title,
+              ),
+            child: InterviewSessionScreen(
+              config: config,
+              cameraController: cameraController,
+            ),
           ),
         );
       case Routes.sessionAnalysis:
@@ -173,3 +203,7 @@ class AppRouter {
     }
   }
 }
+
+
+
+

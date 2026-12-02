@@ -1,0 +1,1409 @@
+
+========== FILE: lib/core/routing/app_router.dart ==========
+
+--- DEVELOPMENT (OURS) ---
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vernita/core/di/dependency_injection.dart';
+import 'package:vernita/core/routing/routes.dart';
+import 'package:vernita/features/analytics/interview_questions_feedback/ui/interview_questions_feedback_screen.dart';
+import 'package:vernita/features/analytics/session_analysis/ui/session_analysis_screen.dart';
+import 'package:vernita/features/analytics/skill_breakdown/ui/detailed_skill_breakdown_screen.dart';
+import 'package:vernita/features/authentication/forget_password/logic/forget_pass_cubit.dart';
+import 'package:vernita/features/authentication/forget_password/ui/forget_pass_screen.dart';
+import 'package:vernita/features/authentication/log_in/logic/log_in_cubit.dart';
+import 'package:vernita/features/authentication/log_in/ui/log_in_screen.dart';
+import 'package:vernita/features/authentication/reset_password/logic/reset_pass_cubit.dart';
+import 'package:vernita/features/authentication/reset_password/ui/reset_pass_screen.dart';
+import 'package:vernita/features/authentication/sign_up/logic/sign_up_cubit.dart';
+import 'package:vernita/features/authentication/sign_up/ui/sign_up_screen.dart';
+import 'package:vernita/features/calendar/data/models/calendar_event_model.dart';
+import 'package:vernita/features/calendar/logic/calendar_cubit.dart';
+import 'package:vernita/features/calendar/ui/add_event_screen.dart';
+import 'package:vernita/features/calendar/ui/add_task_screen.dart';
+import 'package:vernita/features/home/ui/home_screen.dart';
+import 'package:vernita/features/home/logic/cv_upload_cubit.dart';
+import 'package:vernita/features/interview/logic/interview_setup_cubit.dart';
+import 'package:vernita/features/interview/ui/interview_setup_screen.dart';
+import 'package:vernita/features/main/logic/bottom_nav_cubit.dart';
+import 'package:vernita/features/main/ui/main_layout.dart';
+import 'package:vernita/features/profile/settings/notificationsSettings/ui/notifications_setting_screen.dart';
+import 'package:vernita/features/onboarding/ui/onboarding_screen.dart';
+import 'package:vernita/features/notifications/ui/notifications_screen.dart';
+import 'package:vernita/features/profile/settings/ui/settings_screen.dart';
+import 'package:vernita/features/profile/profile/logic/profile_cubit.dart';
+import 'package:vernita/features/profile/profile/ui/personal_info_screen.dart';
+import 'package:vernita/features/profile/security/ui/security_screen.dart';
+
+class AppRouter {
+  AppRouter({GlobalKey<NavigatorState>? navigatorKey})
+    : navigatorKey = navigatorKey ?? GlobalKey<NavigatorState>();
+
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  /// Clears the navigation stack and returns to the login screen after a
+  /// logout or a protected-request authentication failure.
+  void goToLogin() {
+    navigatorKey.currentState?.pushNamedAndRemoveUntil(
+      Routes.logIn,
+      (route) => false,
+    );
+  }
+
+  Route generateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case Routes.onboarding:
+        return MaterialPageRoute(builder: (_) => const OnboardingScreen());
+
+      case Routes.logIn:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => getIt<LogInCubit>(),
+            child: const LogInScreen(),
+          ),
+        );
+
+      case Routes.signUp:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (context) => getIt<SignUpCubit>(),
+            child: const SignUpScreen(),
+          ),
+        );
+
+      case Routes.forgotPassword:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => getIt<ForgetPassCubit>(),
+            child: const ForgotPasswordScreen(),
+          ),
+        );
+
+      case Routes.resetPassword:
+        final email = settings.arguments is String
+            ? settings.arguments as String
+            : '';
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) =>
+                getIt<ResetPassCubit>()..emailController.text = email,
+            child: const ResetPasswordScreen(),
+          ),
+        );
+
+      case Routes.homeScreen:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: getIt<ProfileCubit>()..ensureLoaded(),
+            child: const HomeScreen(),
+          ),
+        );
+      case Routes.interviewSession:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (context) => InterviewSetupCubit(),
+            child: const InterviewSetupScreen(),
+          ),
+        );
+      case Routes.sessionAnalysis:
+        return MaterialPageRoute(builder: (_) => const SessionAnalysisScreen());
+      case Routes.detailedSkillBreakdown:
+        return MaterialPageRoute(
+          builder: (_) => const DetailedSkillBreakdownScreen(),
+        );
+      case Routes.interviewQuestionsFeedback:
+        return MaterialPageRoute(
+          builder: (_) => const InterviewQuestionsFeedbackScreen(),
+        );
+      case Routes.notifications:
+        return MaterialPageRoute(builder: (_) => const NotificationsScreen());
+      case Routes.settings:
+        return MaterialPageRoute(builder: (_) => const SettingsScreen());
+      case Routes.notificationSettings:
+        return MaterialPageRoute(
+          builder: (_) => const NotificationsSettingScreen(),
+        );
+
+      case Routes.personalInfo:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: getIt<ProfileCubit>(),
+            child: const PersonalInfoScreen(),
+          ),
+        );
+
+      case Routes.security:
+        return MaterialPageRoute(builder: (_) => const SecurityScreen());
+
+      case Routes.addEvent:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: getIt<CalendarCubit>(),
+            child: const AddEventScreen(),
+          ),
+        );
+
+      case Routes.addTask:
+        final type = settings.arguments is EventType
+            ? settings.arguments as EventType
+            : EventType.task;
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: getIt<CalendarCubit>(),
+            child: AddTaskScreen(type: type),
+          ),
+        );
+
+      case Routes.main:
+        return MaterialPageRoute(
+          builder: (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => BottomNavCubit()),
+              BlocProvider(create: (_) => InterviewSetupCubit()),
+              BlocProvider.value(value: getIt<ProfileCubit>()),
+              BlocProvider.value(value: getIt<CalendarCubit>()),
+              BlocProvider(create: (_) => getIt<CvUploadCubit>()..fetchCvs()),
+            ],
+            child: const MainLayout(),
+          ),
+        );
+
+      default:
+        return MaterialPageRoute(
+          builder: (_) => Scaffold(
+            body: Center(child: Text('No route defined for ${settings.name}')),
+          ),
+        );
+    }
+  }
+}
+
+--- CV-INTEGRATION (THEIRS) ---
+import 'package:vernita/features/cv/logic/cv_session_cubit.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vernita/core/di/dependency_injection.dart';
+import 'package:vernita/core/routing/routes.dart';
+import 'package:vernita/features/analytics/interview_questions_feedback/ui/interview_questions_feedback_screen.dart';
+import 'package:vernita/features/analytics/session_analysis/ui/session_analysis_screen.dart';
+import 'package:vernita/features/analytics/skill_breakdown/ui/detailed_skill_breakdown_screen.dart';
+import 'package:vernita/features/authentication/forget_password/logic/forget_pass_cubit.dart';
+import 'package:vernita/features/authentication/forget_password/ui/forget_pass_screen.dart';
+import 'package:vernita/features/authentication/log_in/logic/log_in_cubit.dart';
+import 'package:vernita/features/authentication/log_in/ui/log_in_screen.dart';
+import 'package:vernita/features/authentication/reset_password/logic/reset_pass_cubit.dart';
+import 'package:vernita/features/authentication/reset_password/ui/reset_pass_screen.dart';
+import 'package:vernita/features/authentication/sign_up/logic/sign_up_cubit.dart';
+import 'package:vernita/features/authentication/sign_up/ui/sign_up_screen.dart';
+import 'package:vernita/features/calendar/data/models/calendar_event_model.dart';
+import 'package:vernita/features/calendar/logic/calendar_cubit.dart';
+import 'package:vernita/features/calendar/ui/add_event_screen.dart';
+import 'package:vernita/features/calendar/ui/add_task_screen.dart';
+import 'package:vernita/features/home/ui/home_screen.dart';
+import 'package:vernita/features/home/logic/cv_upload_cubit.dart';
+import 'package:vernita/features/interview/data/models/interview_session_args.dart';
+import 'package:vernita/features/interview/data/models/interview_session_config.dart';
+import 'package:vernita/features/interview/logic/interview_setup_cubit.dart';
+import 'package:vernita/features/interview/ui/interview_setup_screen.dart';
+import 'package:vernita/features/interview_session/ui/interview_session_screen.dart';
+import 'package:vernita/features/main/logic/bottom_nav_cubit.dart';
+import 'package:vernita/features/main/ui/main_layout.dart';
+import 'package:vernita/features/profile/settings/notificationsSettings/ui/notifications_setting_screen.dart';
+import 'package:vernita/features/onboarding/ui/onboarding_screen.dart';
+import 'package:vernita/features/notifications/ui/notifications_screen.dart';
+import 'package:vernita/features/profile/settings/ui/settings_screen.dart';
+import 'package:vernita/features/profile/profile/logic/profile_cubit.dart';
+import 'package:vernita/features/profile/profile/ui/personal_info_screen.dart';
+import 'package:vernita/features/profile/security/ui/security_screen.dart';
+
+class AppRouter {
+  AppRouter({GlobalKey<NavigatorState>? navigatorKey})
+    : navigatorKey = navigatorKey ?? GlobalKey<NavigatorState>();
+
+  final GlobalKey<NavigatorState> navigatorKey;
+
+  /// Clears the navigation stack and returns to the login screen after a
+  /// logout or a protected-request authentication failure.
+  void goToLogin() {
+    navigatorKey.currentState?.pushNamedAndRemoveUntil(
+      Routes.logIn,
+      (route) => false,
+    );
+  }
+
+  Route generateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case Routes.onboarding:
+        return MaterialPageRoute(builder: (_) => const OnboardingScreen());
+
+      case Routes.logIn:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => getIt<LogInCubit>(),
+            child: const LogInScreen(),
+          ),
+        );
+
+      case Routes.signUp:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (context) => getIt<SignUpCubit>(),
+            child: const SignUpScreen(),
+          ),
+        );
+
+      case Routes.forgotPassword:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => getIt<ForgetPassCubit>(),
+            child: const ForgotPasswordScreen(),
+          ),
+        );
+
+      case Routes.resetPassword:
+        final email = settings.arguments is String
+            ? settings.arguments as String
+            : '';
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) =>
+                getIt<ResetPassCubit>()..emailController.text = email,
+            child: const ResetPasswordScreen(),
+          ),
+        );
+
+      case Routes.homeScreen:
+        return MaterialPageRoute(builder: (_) => const HomeScreen());
+      case Routes.interviewSetup:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => InterviewSetupCubit(),
+            child: const InterviewSetupScreen(),
+          ),
+        );
+      case Routes.interviewSession:
+        final arguments = settings.arguments;
+        final config = arguments is InterviewSessionArgs
+            ? arguments.config
+            : arguments is InterviewSessionConfig
+            ? arguments
+            : null;
+        final cameraController = arguments is InterviewSessionArgs
+            ? arguments.cameraController
+            : null;
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            lazy: false,
+            create: (_) => getIt<CvSessionCubit>()
+              ..start(
+                cameraController,
+                question: config?.topics.firstOrNull?.title,
+              ),
+            child: InterviewSessionScreen(
+              config: config,
+              cameraController: cameraController,
+            ),
+          ),
+        );
+        
+      case Routes.sessionAnalysis:
+        return MaterialPageRoute(builder: (_) => const SessionAnalysisScreen());
+      case Routes.detailedSkillBreakdown:
+        return MaterialPageRoute(
+          builder: (_) => const DetailedSkillBreakdownScreen(),
+        );
+      case Routes.interviewQuestionsFeedback:
+        return MaterialPageRoute(
+          builder: (_) => const InterviewQuestionsFeedbackScreen(),
+        );
+      case Routes.notifications:
+        return MaterialPageRoute(builder: (_) => const NotificationsScreen());
+      case Routes.settings:
+        return MaterialPageRoute(builder: (_) => const SettingsScreen());
+      case Routes.notificationSettings:
+        return MaterialPageRoute(
+          builder: (_) => const NotificationsSettingScreen(),
+        );
+
+      case Routes.personalInfo:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: getIt<ProfileCubit>(),
+            child: const PersonalInfoScreen(),
+          ),
+        );
+
+      case Routes.security:
+        return MaterialPageRoute(builder: (_) => const SecurityScreen());
+
+      case Routes.addEvent:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: getIt<CalendarCubit>(),
+            child: const AddEventScreen(),
+          ),
+        );
+
+      case Routes.addTask:
+        final type = settings.arguments is EventType
+            ? settings.arguments as EventType
+            : EventType.task;
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider.value(
+            value: getIt<CalendarCubit>(),
+            child: AddTaskScreen(type: type),
+          ),
+        );
+
+      case Routes.main:
+        return MaterialPageRoute(
+          builder: (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => BottomNavCubit()),
+              BlocProvider.value(value: getIt<ProfileCubit>()),
+              BlocProvider.value(value: getIt<CalendarCubit>()),
+              BlocProvider(create: (_) => getIt<CvUploadCubit>()..fetchCvs()),
+            ],
+            child: const MainLayout(),
+          ),
+        );
+
+      default:
+        return MaterialPageRoute(
+          builder: (_) => Scaffold(
+            body: Center(child: Text('No route defined for ${settings.name}')),
+          ),
+        );
+    }
+  }
+}
+
+========== FILE: lib/features/authentication/sign_up/logic/sign_up_cubit.dart ==========
+
+--- DEVELOPMENT (OURS) ---
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vernita/features/authentication/sign_up/data/models/sign_up_request_model.dart';
+import 'package:vernita/features/authentication/sign_up/data/repo/sign_up_repo.dart';
+import 'package:vernita/features/authentication/sign_up/logic/sign_up_state.dart';
+
+class SignUpCubit extends Cubit<SignUpState> {
+  final SignUpRepo signUpRepo;
+
+  TextEditingController fullNamecontroller = TextEditingController();
+  TextEditingController emailcontroller = TextEditingController();
+  TextEditingController passwordcontroller = TextEditingController();
+  TextEditingController phonecontroller = TextEditingController();
+  TextEditingController confirmPasswordcontroller = TextEditingController();
+
+  final formKey = GlobalKey<FormState>();
+
+  SignUpCubit(this.signUpRepo) : super(const SignUpState.initial());
+
+  Future<void> emitSignUpState(SignUpRequestModel signUpBodyRequest) async {
+    emit(const SignUpState.loading());
+    final result = await signUpRepo.signUp(signUpBodyRequest);
+
+    result.fold(
+      (failure) => emit(
+        SignUpState.failure(errMessage: failure.apiErrorModel.displayMessage),
+      ),
+      (user) => emit(SignUpState.success(user)),
+    );
+  }
+}
+
+--- CV-INTEGRATION (THEIRS) ---
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vernita/core/network/dio_factory.dart';
+import 'package:vernita/features/authentication/log_in/data/models/log_in_request_model.dart';
+import 'package:vernita/features/authentication/log_in/data/repo/log_in_repo.dart';
+import 'package:vernita/features/authentication/logic/auth_session_cubit.dart';
+import 'package:vernita/features/authentication/sign_up/data/models/sign_up_request_model.dart';
+import 'package:vernita/features/authentication/sign_up/data/repo/sign_up_repo.dart';
+import 'package:vernita/features/authentication/sign_up/logic/sign_up_state.dart';
+
+class SignUpCubit extends Cubit<SignUpState> {
+  final SignUpRepo signUpRepo;
+  final LogInRepo logInRepo;
+  final AuthSessionCubit authSessionCubit;
+
+  TextEditingController fullNamecontroller = TextEditingController();
+  TextEditingController emailcontroller = TextEditingController();
+  TextEditingController passwordcontroller = TextEditingController();
+  TextEditingController phonecontroller = TextEditingController();
+  TextEditingController confirmPasswordcontroller = TextEditingController();
+
+  final formKey = GlobalKey<FormState>();
+
+  SignUpCubit(this.signUpRepo, this.logInRepo, this.authSessionCubit)
+    : super(const SignUpState.initial());
+
+  Future<void> emitSignUpState(SignUpRequestModel signUpBodyRequest) async {
+    emit(const SignUpState.loading());
+    final result = await signUpRepo.signUp(signUpBodyRequest);
+
+    await result.fold(
+      (failure) async => emit(
+        SignUpState.failure(errMessage: failure.apiErrorModel.displayMessage),
+      ),
+      (user) async {
+        // +º+ä+¡+¦+º+¿ +º+¬+¦+à+ä+î +å+¦+¼+ä +»+«+ê+ä +¬+ä+é+º+ª+è +¦+¦+º+å +å+¼+è+¿ +º+ä+¬+ê+â+å +ê+å+¿+»+ú +º+ä+¦+è+¦+å.
+        final login = await logInRepo.logIn(
+          LogInRequestModel(
+            email: signUpBodyRequest.email,
+            password: signUpBodyRequest.password,
+            rememberMe: true,
+          ),
+        );
+
+        await login.fold(
+          (failure) async => emit(
+            SignUpState.failure(
+              errMessage: failure.apiErrorModel.displayMessage,
+            ),
+          ),
+          (response) async {
+            try {
+              await authSessionCubit.startSession(
+                accessToken: response.accessToken,
+                rememberMe: true,
+              );
+              DioFactory.setTokenIntoHeaderAfterLogin(response.accessToken);
+              emit(SignUpState.success(user));
+            } catch (_) {
+              emit(
+                const SignUpState.failure(
+                  errMessage: 'Account created, but we could not sign you in. '
+                      'Please log in manually.',
+                ),
+              );
+            }
+          },
+        );
+      },
+    );
+  }
+}
+
+========== FILE: lib/features/interview/logic/device_check_cubit.dart ==========
+
+--- DEVELOPMENT (OURS) ---
+import 'dart:async';
+
+import 'package:camera/camera.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:noise_meter/noise_meter.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:vernita/features/interview/logic/device_check_state.dart';
+
+/// Owns the camera and the microphone while the readiness screen is open.
+/// Everything it opens is released in [close].
+class DeviceCheckCubit extends Cubit<DeviceCheckState> {
+  DeviceCheckCubit() : super(const DeviceCheckState());
+
+  /// Above this level the room is considered noisy. The values depend on the
+  /// phone, so tune it by testing on real devices.
+  static const double _noisyThresholdDb = 65;
+  static const Duration _noisyHold = Duration(seconds: 2);
+
+  final NoiseMeter _noiseMeter = NoiseMeter();
+  StreamSubscription<NoiseReading>? _noiseSub;
+  CameraController? _camera;
+  DateTime? _noisySince;
+  bool _busy = false;
+
+  /// Only use it when [DeviceCheckState.camera] is [DeviceStatus.ready].
+  CameraController? get cameraController => _camera;
+
+  /// Checks (and asks for, when [request] is true) the permissions, then
+  /// opens the camera and the microphone.
+  Future<void> start({bool request = true}) async {
+    if (_busy || isClosed) return;
+    _busy = true;
+    try {
+      final cameraPermission = await _resolve(
+        Permission.camera,
+        request: request,
+      );
+      final micPermission = await _resolve(
+        Permission.microphone,
+        request: request,
+      );
+      if (isClosed) return;
+
+      final camera = cameraPermission == DeviceStatus.ready
+          ? await _startCamera()
+          : cameraPermission;
+      final mic = micPermission == DeviceStatus.ready
+          ? await _startMic()
+          : micPermission;
+      if (isClosed) return;
+
+      emit(state.copyWith(camera: camera, mic: mic));
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// "Allow access" button.
+  Future<void> retry() async {
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        camera: DeviceStatus.checking,
+        mic: DeviceStatus.checking,
+      ),
+    );
+    await start();
+  }
+
+  Future<void> openSettings() async {
+    await openAppSettings();
+  }
+
+  /// Called when the app goes to the background.
+  Future<void> releaseDevices() async {
+    if (isClosed || _busy) return;
+
+    await _noiseSub?.cancel();
+    _noiseSub = null;
+    _noisySince = null;
+
+    final controller = _camera;
+    _camera = null;
+
+    // Emit first so the preview leaves the tree before the controller dies.
+    emit(
+      state.copyWith(
+        camera: DeviceStatus.checking,
+        mic: DeviceStatus.checking,
+        level: 0,
+        noisy: false,
+      ),
+    );
+    await controller?.dispose();
+  }
+
+  Future<DeviceStatus> _resolve(
+    Permission permission, {
+    required bool request,
+  }) async {
+    var status = await permission.status;
+    if (!status.isGranted && request && !status.isPermanentlyDenied) {
+      status = await permission.request();
+    }
+    if (status.isGranted) return DeviceStatus.ready;
+    if (status.isPermanentlyDenied) return DeviceStatus.permanentlyDenied;
+    return DeviceStatus.denied;
+  }
+
+  Future<DeviceStatus> _startCamera() async {
+    if (_camera != null) return DeviceStatus.ready;
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) return DeviceStatus.unavailable;
+
+      final description = cameras.firstWhere(
+        (camera) => camera.lensDirection == CameraLensDirection.front,
+        orElse: () => cameras.first,
+      );
+      final controller = CameraController(
+        description,
+        ResolutionPreset.medium,
+        enableAudio: false,
+      );
+      await controller.initialize();
+
+      if (isClosed) {
+        await controller.dispose();
+        return DeviceStatus.unavailable;
+      }
+      _camera = controller;
+      return DeviceStatus.ready;
+    } on CameraException catch (e) {
+      return e.code.startsWith('CameraAccess')
+          ? DeviceStatus.denied
+          : DeviceStatus.unavailable;
+    } catch (_) {
+      return DeviceStatus.unavailable;
+    }
+  }
+
+  Future<DeviceStatus> _startMic() async {
+    if (_noiseSub != null) return DeviceStatus.ready;
+    try {
+      _noiseSub = _noiseMeter.noise.listen(
+        _onNoise,
+        onError: (Object _) {
+          if (isClosed) return;
+          emit(
+            state.copyWith(
+              mic: DeviceStatus.unavailable,
+              level: 0,
+              noisy: false,
+            ),
+          );
+        },
+      );
+      return DeviceStatus.ready;
+    } catch (_) {
+      return DeviceStatus.unavailable;
+    }
+  }
+
+  void _onNoise(NoiseReading reading) {
+    if (isClosed) return;
+    final db = reading.meanDecibel;
+    if (db.isNaN || db.isInfinite) return;
+
+    // About 30 dB (quiet room) -> 0, 90 dB (very loud) -> 1.
+    final level = ((db - 30) / 60).clamp(0.0, 1.0).toDouble();
+
+    final now = DateTime.now();
+    if (db >= _noisyThresholdDb) {
+      _noisySince ??= now;
+    } else {
+      _noisySince = null;
+    }
+    final noisy =
+        _noisySince != null && now.difference(_noisySince!) >= _noisyHold;
+
+    emit(state.copyWith(level: level, noisy: noisy));
+  }
+
+  @override
+  Future<void> close() async {
+    await _noiseSub?.cancel();
+    _noiseSub = null;
+    final controller = _camera;
+    _camera = null;
+    await controller?.dispose();
+    return super.close();
+  }
+}
+
+--- CV-INTEGRATION (THEIRS) ---
+import 'dart:async';
+
+import 'package:camera/camera.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:noise_meter/noise_meter.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:vernita/features/interview/logic/device_check_state.dart';
+
+/// Owns the camera and the microphone while the readiness screen is open.
+/// Everything it opens is released in [close].
+class DeviceCheckCubit extends Cubit<DeviceCheckState> {
+  DeviceCheckCubit() : super(const DeviceCheckState());
+
+  /// Above this level the room is considered noisy. The values depend on the
+  /// phone, so tune it by testing on real devices.
+  static const double _noisyThresholdDb = 65;
+  static const Duration _noisyHold = Duration(seconds: 2);
+
+  final NoiseMeter _noiseMeter = NoiseMeter();
+  StreamSubscription<NoiseReading>? _noiseSub;
+  CameraController? _camera;
+  DateTime? _noisySince;
+  bool _busy = false;
+
+  /// Only use it when [DeviceCheckState.camera] is [DeviceStatus.ready].
+  CameraController? get cameraController => _camera;
+
+  /// Checks (and asks for, when [request] is true) the permissions, then
+  /// opens the camera and the microphone.
+  Future<void> start({bool request = true}) async {
+    if (_busy || isClosed) return;
+    _busy = true;
+    try {
+      final cameraPermission = await _resolve(
+        Permission.camera,
+        request: request,
+      );
+      final micPermission = await _resolve(
+        Permission.microphone,
+        request: request,
+      );
+      if (isClosed) return;
+
+      final camera = cameraPermission == DeviceStatus.ready
+          ? await _startCamera()
+          : cameraPermission;
+      final mic = micPermission == DeviceStatus.ready
+          ? await _startMic()
+          : micPermission;
+      if (isClosed) return;
+
+      emit(state.copyWith(camera: camera, mic: mic));
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// "Allow access" button.
+  Future<void> retry() async {
+    if (isClosed) return;
+    emit(
+      state.copyWith(camera: DeviceStatus.checking, mic: DeviceStatus.checking),
+    );
+    await start();
+  }
+
+  Future<void> openSettings() async {
+    await openAppSettings();
+  }
+
+  /// Called when the app goes to the background.
+  Future<void> releaseDevices() async {
+    if (isClosed || _busy) return;
+
+    await _noiseSub?.cancel();
+    _noiseSub = null;
+    _noisySince = null;
+
+    final controller = _camera;
+    _camera = null;
+
+    // Emit first so the preview leaves the tree before the controller dies.
+    emit(
+      state.copyWith(
+        camera: DeviceStatus.checking,
+        mic: DeviceStatus.checking,
+        level: 0,
+        noisy: false,
+      ),
+    );
+    await controller?.dispose();
+  }
+
+  CameraController? detachCamera() {
+    final controller = _camera;
+    _camera = null;
+    return controller;
+  }
+
+  Future<DeviceStatus> _resolve(
+    Permission permission, {
+    required bool request,
+  }) async {
+    var status = await permission.status;
+    if (!status.isGranted && request && !status.isPermanentlyDenied) {
+      status = await permission.request();
+    }
+    if (status.isGranted) return DeviceStatus.ready;
+    if (status.isPermanentlyDenied) return DeviceStatus.permanentlyDenied;
+    return DeviceStatus.denied;
+  }
+
+  Future<DeviceStatus> _startCamera() async {
+    if (_camera != null) return DeviceStatus.ready;
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) return DeviceStatus.unavailable;
+
+      final description = cameras.firstWhere(
+        (camera) => camera.lensDirection == CameraLensDirection.front,
+        orElse: () => cameras.first,
+      );
+      final controller = CameraController(
+        description,
+        ResolutionPreset.medium,
+        enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.yuv420,
+      );
+      await controller.initialize();
+
+      if (isClosed) {
+        await controller.dispose();
+        return DeviceStatus.unavailable;
+      }
+      _camera = controller;
+      return DeviceStatus.ready;
+    } on CameraException catch (e) {
+      return e.code.startsWith('CameraAccess')
+          ? DeviceStatus.denied
+          : DeviceStatus.unavailable;
+    } catch (_) {
+      return DeviceStatus.unavailable;
+    }
+  }
+
+  Future<DeviceStatus> _startMic() async {
+    if (_noiseSub != null) return DeviceStatus.ready;
+    try {
+      _noiseSub = _noiseMeter.noise.listen(
+        _onNoise,
+        onError: (Object _) {
+          if (isClosed) return;
+          emit(
+            state.copyWith(
+              mic: DeviceStatus.unavailable,
+              level: 0,
+              noisy: false,
+            ),
+          );
+        },
+      );
+      return DeviceStatus.ready;
+    } catch (_) {
+      return DeviceStatus.unavailable;
+    }
+  }
+
+  void _onNoise(NoiseReading reading) {
+    if (isClosed) return;
+    final db = reading.meanDecibel;
+    if (db.isNaN || db.isInfinite) return;
+
+    // About 30 dB (quiet room) -> 0, 90 dB (very loud) -> 1.
+    final level = ((db - 30) / 60).clamp(0.0, 1.0).toDouble();
+
+    final now = DateTime.now();
+    if (db >= _noisyThresholdDb) {
+      _noisySince ??= now;
+    } else {
+      _noisySince = null;
+    }
+    final noisy =
+        _noisySince != null && now.difference(_noisySince!) >= _noisyHold;
+
+    emit(state.copyWith(level: level, noisy: noisy));
+  }
+
+  @override
+  Future<void> close() async {
+    await _noiseSub?.cancel();
+    _noiseSub = null;
+    final controller = _camera;
+    _camera = null;
+    await controller?.dispose();
+    return super.close();
+  }
+}
+
+========== FILE: lib/features/interview/ui/system_readiness_screen.dart ==========
+
+--- DEVELOPMENT (OURS) ---
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vernita/core/helper/extensions.dart';
+import 'package:vernita/core/helper/spacing.dart';
+import 'package:vernita/core/routing/routes.dart';
+import 'package:vernita/features/interview/logic/device_check_cubit.dart';
+import 'package:vernita/features/interview/logic/device_check_state.dart';
+import 'package:vernita/features/interview/logic/interview_setup_cubit.dart';
+import 'package:vernita/features/interview/logic/interview_setup_state.dart';
+import 'package:vernita/features/interview/ui/widgets/device_check_cards.dart';
+import 'package:vernita/features/interview/ui/widgets/setup_primary_button.dart';
+import 'package:vernita/features/interview/ui/widgets/setup_scaffold.dart';
+
+/// Step 2 of 2: camera and microphone check, then enter the interview.
+/// Needs an [InterviewSetupCubit] and a [DeviceCheckCubit] above it.
+class SystemReadinessScreen extends StatefulWidget {
+  const SystemReadinessScreen({super.key});
+
+  @override
+  State<SystemReadinessScreen> createState() => _SystemReadinessScreenState();
+}
+
+class _SystemReadinessScreenState extends State<SystemReadinessScreen>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final cubit = context.read<DeviceCheckCubit>();
+
+    if (state == AppLifecycleState.paused) {
+      // Free the camera and the microphone while the app is in background.
+      cubit.releaseDevices();
+    } else if (state == AppLifecycleState.resumed && !cubit.state.canContinue) {
+      // Back from the background, or from the settings page where the user
+      // may have just allowed the permissions. Don't show the dialog again.
+      cubit.start(request: false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<InterviewSetupCubit, InterviewSetupState>(
+      listenWhen: (previous, current) =>
+          previous.submitStatus != current.submitStatus,
+      listener: (context, state) {
+        if (state.submitStatus == SetupSubmitStatus.ready) {
+          // Leave the setup flow: going back from the interview must land on
+          // the main screen, not on the setup again.
+          context.pushNamedAndRemoveUntil(
+            Routes.interviewSession,
+            arguments: state.toSessionConfig(),
+            predicate: (route) => route.isFirst,
+          );
+        } else if (state.submitStatus == SetupSubmitStatus.failure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage ?? 'Something went wrong'),
+            ),
+          );
+        }
+      },
+      child: SetupScaffold(
+        step: 2,
+        title: 'System Readiness',
+        subtitle: 'Ensure your audio and video are working',
+        bottom: BlocBuilder<DeviceCheckCubit, DeviceCheckState>(
+          buildWhen: (previous, current) =>
+              previous.canContinue != current.canContinue,
+          builder: (context, deviceState) {
+            return BlocBuilder<InterviewSetupCubit, InterviewSetupState>(
+              buildWhen: (previous, current) =>
+                  previous.submitStatus != current.submitStatus,
+              builder: (context, setupState) {
+                final busy =
+                    setupState.submitStatus == SetupSubmitStatus.creating;
+                return SetupPrimaryButton(
+                  label: busy ? 'StartingGÇª' : 'Enter Video Interview',
+                  showArrow: !busy,
+                  onPressed: deviceState.canContinue && !busy
+                      ? () => context.read<InterviewSetupCubit>().startSession()
+                      : null,
+                );
+              },
+            );
+          },
+        ),
+        child: Column(
+          children: [
+            const CameraCheckCard(),
+            verticalSpace(16),
+            const MicrophoneCheckCard(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+--- CV-INTEGRATION (THEIRS) ---
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:vernita/core/helper/extensions.dart';
+import 'package:vernita/core/helper/spacing.dart';
+import 'package:vernita/core/routing/routes.dart';
+import 'package:vernita/features/interview/data/models/interview_session_args.dart';
+import 'package:vernita/features/interview/logic/device_check_cubit.dart';
+import 'package:vernita/features/interview/logic/device_check_state.dart';
+import 'package:vernita/features/interview/logic/interview_setup_cubit.dart';
+import 'package:vernita/features/interview/logic/interview_setup_state.dart';
+import 'package:vernita/features/interview/ui/widgets/device_check_cards.dart';
+import 'package:vernita/features/interview/ui/widgets/setup_primary_button.dart';
+import 'package:vernita/features/interview/ui/widgets/setup_scaffold.dart';
+
+/// Step 2 of 2: camera and microphone check, then enter the interview.
+/// Needs an [InterviewSetupCubit] and a [DeviceCheckCubit] above it.
+class SystemReadinessScreen extends StatefulWidget {
+  const SystemReadinessScreen({super.key});
+
+  @override
+  State<SystemReadinessScreen> createState() => _SystemReadinessScreenState();
+}
+
+class _SystemReadinessScreenState extends State<SystemReadinessScreen>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final cubit = context.read<DeviceCheckCubit>();
+
+    if (state == AppLifecycleState.paused) {
+      // Free the camera and the microphone while the app is in background.
+      cubit.releaseDevices();
+    } else if (state == AppLifecycleState.resumed && !cubit.state.canContinue) {
+      // Back from the background, or from the settings page where the user
+      // may have just allowed the permissions. Don't show the dialog again.
+      cubit.start(request: false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<InterviewSetupCubit, InterviewSetupState>(
+      listenWhen: (previous, current) =>
+          previous.submitStatus != current.submitStatus,
+      listener: (context, state) {
+        if (state.submitStatus == SetupSubmitStatus.ready) {
+          // Leave the setup flow: going back from the interview must land on
+          // the main screen, not on the setup again.
+          final camera = context.read<DeviceCheckCubit>().detachCamera();
+          if (camera == null) return;
+          context.pushNamedAndRemoveUntil(
+            Routes.interviewSession,
+            arguments: InterviewSessionArgs(
+              config: state.toSessionConfig(),
+              cameraController: camera,
+            ),
+            predicate: (route) => route.isFirst,
+          );
+        } else if (state.submitStatus == SetupSubmitStatus.failure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage ?? 'Something went wrong'),
+            ),
+          );
+        }
+      },
+      child: SetupScaffold(
+        step: 2,
+        title: 'System Readiness',
+        subtitle: 'Ensure your audio and video are working',
+        bottom: BlocBuilder<DeviceCheckCubit, DeviceCheckState>(
+          buildWhen: (previous, current) =>
+              previous.canContinue != current.canContinue,
+          builder: (context, deviceState) {
+            return BlocBuilder<InterviewSetupCubit, InterviewSetupState>(
+              buildWhen: (previous, current) =>
+                  previous.submitStatus != current.submitStatus,
+              builder: (context, setupState) {
+                final busy =
+                    setupState.submitStatus == SetupSubmitStatus.creating;
+                return SetupPrimaryButton(
+                  label: busy ? 'StartingGÇª' : 'Enter Video Interview',
+                  showArrow: !busy,
+                  onPressed: deviceState.canContinue && !busy
+                      ? () => context.read<InterviewSetupCubit>().startSession()
+                      : null,
+                );
+              },
+            );
+          },
+        ),
+        child: Column(
+          children: [
+            const CameraCheckCard(),
+            verticalSpace(16),
+            const MicrophoneCheckCard(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+========== FILE: pubspec.yaml ==========
+
+--- DEVELOPMENT (OURS) ---
+name: vernita
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  flutter_screenutil_plus: ^1.5.0
+  flutter_svg: ^2.3.0
+  flutter_bloc: ^9.1.1
+  file_picker: ^13.1.0
+  get_it: ^9.3.0
+  pretty_dio_logger: ^1.4.0
+  dio: ^5.11.1
+  dartz: ^0.10.1
+  json_annotation: ^4.12.0
+  freezed_annotation: ^3.1.0
+  freezed: ^3.2.5
+  retrofit: ^4.10.0
+  retrofit_generator: ^10.3.2
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^11.2.0
+  flutter_animate: ^4.5.2
+  camera: 0.12.0+2
+  noise_meter: ^5.1.0
+  permission_handler: ^12.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+  json_serializable: ^6.14.1
+  build_runner: ^2.15.1
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - lib/core/utils/Svgs/
+    - lib/core/utils/images/
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: lib/core/utils/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: lib/core/utils/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: lib/core/utils/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: lib/core/utils/fonts/Poppins-Regular.ttf
+          weight: 400
+
+    # - family: Trajan Pro
+    #   fonts:
+    #     - asset: fonts/TrajanPro.ttf
+    #     - asset: fonts/TrajanPro_Bold.ttf
+    #       weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package
+
+--- CV-INTEGRATION (THEIRS) ---
+name: vernita
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  flutter_screenutil_plus: ^1.5.0
+  flutter_svg: ^2.3.0
+  flutter_bloc: ^9.1.1
+  file_picker: ^13.1.0
+  get_it: ^9.3.0
+  pretty_dio_logger: ^1.4.0
+  dio: ^5.11.1
+  dartz: ^0.10.1
+  json_annotation: ^4.12.0
+  freezed_annotation: ^3.1.0
+  freezed: ^3.2.5
+  retrofit: ^4.10.0
+  retrofit_generator: ^10.3.2
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^11.2.0
+  flutter_animate: ^4.5.2
+  camera: ^0.11.0
+  noise_meter: ^5.0.0
+  permission_handler: ^12.0.0
+  web_socket_channel: 3.0.3
+  path_provider: 2.1.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+  json_serializable: ^6.14.1
+  build_runner: ^2.15.1
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - lib/core/utils/Svgs/
+    - lib/core/utils/images/
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: lib/core/utils/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: lib/core/utils/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: lib/core/utils/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: lib/core/utils/fonts/Poppins-Regular.ttf
+          weight: 400
+
+    # - family: Trajan Pro
+    #   fonts:
+    #     - asset: fonts/TrajanPro.ttf
+    #     - asset: fonts/TrajanPro_Bold.ttf
+    #       weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package
+
+========== FILE: lib/core/routing/routes.dart ==========
+
+--- DEVELOPMENT (OURS) ---
+fatal: path 'lib/core/routing/routes.dart' is in the index, but not at stage 2
+hint: Did you mean ':0:lib/core/routing/routes.dart'?
+
+--- CV-INTEGRATION (THEIRS) ---
+fatal: path 'lib/core/routing/routes.dart' is in the index, but not at stage 3
+hint: Did you mean ':0:lib/core/routing/routes.dart'?
+
+========== ROUTES.DART FROM DEVELOPMENT ==========
+class Routes {
+  static const String onboarding = '/onboarding';
+  static const String logIn = '/log-in';
+  static const String signUp = '/sign-up';
+  static const String forgotPassword = '/forgot-password';
+  static const String resetPassword = '/reset-password';
+  static const String main = '/';
+  static const String homeScreen = '/home';
+  static const String interviewSession = '/interviewSession';
+  static const String profile = '/profile';
+  static const String personalInfo = '/personal-info';
+  static const String settings = '/settings';
+  static const String notifications = '/notifications';
+  static const String security = '/security';
+  static const String notificationSettings = '/notification-settings';
+  static const String addEvent = '/add-event';
+  static const String addTask = '/add-task';
+  static const String sessionAnalysis = '/session-analysis';
+  static const String detailedSkillBreakdown = '/detailed-skill-breakdown';
+  static const String interviewQuestionsFeedback =
+      '/interview-questions-feedback';
+}
+
+========== ROUTES.DART FROM CV-INTEGRATION ==========
+class Routes {
+  static const String onboarding = '/onboarding';
+  static const String logIn = '/log-in';
+  static const String signUp = '/sign-up';
+  static const String forgotPassword = '/forgot-password';
+  static const String resetPassword = '/reset-password';
+  static const String main = '/';
+  static const String homeScreen = '/home';
+  static const String interviewSetup = '/interview-setup';
+  static const String interviewSession = '/interviewSession';
+  static const String profile = '/profile';
+  static const String personalInfo = '/personal-info';
+  static const String settings = '/settings';
+  static const String notifications = '/notifications';
+  static const String security = '/security';
+  static const String notificationSettings = '/notification-settings';
+  static const String addEvent = '/add-event';
+  static const String addTask = '/add-task';
+  static const String sessionAnalysis = '/session-analysis';
+  static const String detailedSkillBreakdown = '/detailed-skill-breakdown';
+  static const String interviewQuestionsFeedback =
+      '/interview-questions-feedback';
+}

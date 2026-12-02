@@ -59,10 +59,7 @@ class DeviceCheckCubit extends Cubit<DeviceCheckState> {
   Future<void> retry() async {
     if (isClosed) return;
     emit(
-      state.copyWith(
-        camera: DeviceStatus.checking,
-        mic: DeviceStatus.checking,
-      ),
+      state.copyWith(camera: DeviceStatus.checking, mic: DeviceStatus.checking),
     );
     await start();
   }
@@ -94,6 +91,12 @@ class DeviceCheckCubit extends Cubit<DeviceCheckState> {
     await controller?.dispose();
   }
 
+  CameraController? detachCamera() {
+    final controller = _camera;
+    _camera = null;
+    return controller;
+  }
+
   Future<DeviceStatus> _resolve(
     Permission permission, {
     required bool request,
@@ -121,6 +124,7 @@ class DeviceCheckCubit extends Cubit<DeviceCheckState> {
         description,
         ResolutionPreset.medium,
         enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.yuv420,
       );
       await controller.initialize();
 
