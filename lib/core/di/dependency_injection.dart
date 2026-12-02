@@ -26,6 +26,9 @@ import 'package:vernita/features/home/logic/cv_upload_cubit.dart';
 import 'package:vernita/features/profile/profile/data/repo/profile_repo.dart';
 import 'package:vernita/features/profile/profile/data/repo/profile_repo_imp.dart';
 import 'package:vernita/features/profile/profile/logic/profile_cubit.dart';
+import 'package:vernita/features/profile/security/data/repo/change_password_repo.dart';
+import 'package:vernita/features/profile/security/data/repo/change_password_repo_imp.dart';
+import 'package:vernita/features/profile/security/logic/change_password_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -70,6 +73,12 @@ Future<void> getItSetup() async {
 
   getIt.registerLazySingleton<ProfileRepo>(() => ProfileRepoImp(getIt()));
   getIt.registerLazySingleton<ProfileCubit>(() => ProfileCubit(getIt()));
+  getIt.registerLazySingleton<ChangePasswordRepo>(
+    () => ChangePasswordRepoImp(getIt()),
+  );
+  getIt.registerFactory<ChangePasswordCubit>(
+    () => ChangePasswordCubit(getIt()),
+  );
   getIt.registerFactory<CvSocketService>(() => CvSocketService());
   getIt.registerFactory<CvSessionCubit>(
     () => CvSessionCubit(() => getIt<CvSocketService>()),

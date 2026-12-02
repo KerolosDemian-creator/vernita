@@ -16,6 +16,7 @@ class ApiEndPoints {
   static const String forgotPassword = '/api/v1/auth/forgot-password';
   static const String resetPassword = '/api/v1/auth/reset-password';
   static const String currentUser = '/api/v1/users/me';
+  static const String changePassword = '/api/v1/users/me/password';
 
   /// Cv Endpoints
   static const String uploadCv = '/api/v1/resumes/upload';

@@ -8,7 +8,8 @@ enum ProfileField {
   fullName('Full Name', TextInputType.name, 150, required: true),
   phone('Phone Number', TextInputType.phone, 30),
   specialization('Specialization', TextInputType.text, 150),
-  careerTarget('Target Track', TextInputType.text, 255);
+  // The DB column is 150 chars (the DTO says 255), so we stop at 150.
+  careerTarget('Target Track', TextInputType.text, 150);
 
   const ProfileField(
     this.label,

@@ -13,6 +13,9 @@ class PasswordRow extends StatelessWidget {
     required this.controller,
     required this.obscure,
     required this.onToggle,
+    this.errorText,
+    this.onChanged,
+    this.enabled = true,
   });
 
   final IconData icon;
@@ -20,6 +23,9 @@ class PasswordRow extends StatelessWidget {
   final TextEditingController controller;
   final bool obscure;
   final VoidCallback onToggle;
+  final String? errorText;
+  final VoidCallback? onChanged;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +49,8 @@ class PasswordRow extends StatelessWidget {
                 TextField(
                   controller: controller,
                   obscureText: obscure,
+                  enabled: enabled,
+                  onChanged: (_) => onChanged?.call(),
                   style: AppTextStyles.font13BrownPoppins600W,
                   cursorColor: AppColors.lightPeachText,
                   decoration: InputDecoration(
@@ -57,6 +65,10 @@ class PasswordRow extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (errorText != null) ...[
+                  SizedBox(height: 4.h),
+                  Text(errorText!, style: AppTextStyles.font11DangerPoppins600W),
+                ],
               ],
             ),
           ),
