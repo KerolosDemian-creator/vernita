@@ -11,6 +11,7 @@ import 'package:vernita/features/authentication/sign_up/data/models/sign_up_requ
 import 'package:vernita/features/authentication/sign_up/data/models/sign_up_response_model.dart';
 import 'package:vernita/features/profile/profile/data/models/update_profile_request_model.dart';
 import 'package:vernita/features/profile/profile/data/models/user_model.dart';
+import 'package:vernita/features/profile/security/data/models/change_password_request_model.dart';
 part 'api_service.g.dart';
 
 @RestApi(baseUrl: ApiEndPoints.apiBaseUrl)
@@ -41,5 +42,9 @@ abstract class ApiService {
   @PUT(ApiEndPoints.currentUser)
   Future<UserModel> updateCurrentUser(
     @Body() UpdateProfileRequestModel updateProfileRequestBody,
+  );
+    @PUT(ApiEndPoints.changePassword)
+  Future<MessageResponseModel> changePassword(
+    @Body() ChangePasswordRequestModel changePasswordRequestBody,
   );
 }

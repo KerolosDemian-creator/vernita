@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vernita/features/profile/profile/data/models/update_profile_request_model.dart';
+import 'package:vernita/features/profile/profile/data/models/user_model.dart';
 import 'package:vernita/features/profile/profile/data/repo/profile_repo.dart';
 import 'package:vernita/features/profile/profile/logic/profile_field.dart';
 import 'package:vernita/features/profile/profile/logic/profile_state.dart';
@@ -49,12 +50,36 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> updateField(ProfileField field, String value) async {
     final current = state.user;
     if (current == null) return;
+    await _save(field.write(current, value));
+  }
 
+  /// PUT /users/me  (changes several fields at once: the Edit Profile sheet).
+  Future<void> updateProfile({
+    required String fullName,
+    required String phone,
+    required String specialization,
+    required String careerTarget,
+  }) async {
+    final current = state.user;
+    if (current == null) return;
+    await _save(
+      current.copyWith(
+        fullName: fullName,
+        phone: phone,
+        specialization: specialization,
+        careerTarget: careerTarget,
+      ),
+    );
+  }
+
+  Future<void> _save(UserModel updatedUser) async {
     emit(state.copyWith(updateStatus: ProfileUpdateStatus.saving));
 
-    final updatedUser = field.write(current, value);
     final request = UpdateProfileRequestModel.fromUser(updatedUser);
     final result = await profileRepo.updateProfile(request);
+
+    // The screen may have been closed while the request was running.
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(
